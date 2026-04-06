@@ -1,0 +1,19 @@
+﻿@model List<SV22T1020382.Models.Sales.OrderDetailViewInfo>
+
+<h2>Thanh toán</h2>
+
+<form method="post">
+    <input name="address" placeholder="Địa chỉ" required />
+    <input name="province" placeholder="Tỉnh" required />
+
+    <h3>Sản phẩm:</h3>
+
+    @foreach (var item in Model)
+    {
+        <p>
+            @item.ProductName - @item.Quantity x @item.SalePrice
+        </p>
+    }
+
+    <button type="submit">Đặt hàng</button>
+</form>

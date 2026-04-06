@@ -1,0 +1,77 @@
+﻿@model SV22T1020382.Models.Catalog.Product
+
+<div class="product-details">
+
+    <div class="col-sm-5">
+        <div class="view-product">
+            <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "no-image.png" : Model.Photo)" />
+        </div>
+
+        <div class="carousel-inner">
+            @if (ViewBag.Photos != null)
+            {
+                foreach (var p in ViewBag.Photos)
+                {
+                    <img src="~/images/products/@p.Photo" style="width:80px; margin:5px;" />
+                }
+            }
+        </div>
+    </div>
+
+    <div class="col-sm-7">
+        <div class="product-information">
+
+            <h2>@Model.ProductName</h2>
+
+            <span>
+                <span>@Model.Price.ToString("N0") đ</span>
+            </span>
+
+            <p><b>Mã sản phẩm:</b> @Model.ProductID</p>
+            <p><b>Danh mục:</b> @Model.CategoryID</p>
+            <p><b>Danh mục:</b> @Model.CategoryName</p>
+            <p><b>Nhà cung cấp:</b> @Model.SupplierName</p>
+
+            <br />
+
+            <a href="#" class="btn btn-default cart">
+                <i class="fa fa-shopping-cart"></i>
+                Thêm vào giỏ
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<!-- ATTRIBUTE -->
+<div class="category-tab shop-details-tab">
+    <ul class="nav nav-tabs">
+        <li class="active">
+            <a href="#details" data-toggle="tab">Thông số</a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade active in" id="details">
+
+            <table class="table table-bordered">
+                <tr>
+                    <th>Tên thuộc tính</th>
+                    <th>Giá trị</th>
+                </tr>
+
+                @if (ViewBag.Attributes != null)
+                {
+                    foreach (var a in ViewBag.Attributes)
+                    {
+                        <tr>
+                            <td>@a.AttributeName</td>
+                            <td>@a.AttributeValue</td>
+                        </tr>
+                    }
+                }
+            </table>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,237 @@
+﻿@model List<SV22T1020382.Models.Sales.OrderDetailViewInfo>
+
+<section id="cart_items">
+    <div class="container">
+
+        <h2>🛒 Giỏ hàng</h2>
+
+        @if (!Model.Any())
+        {
+            <h3>Giỏ hàng trống</h3>
+        }
+        else
+        {
+            <div class="table-responsive cart_info">
+                <table class="table table-condensed">
+                <thead>
+                        <tr class="cart_menu">
+                        <th>Chọn</th>
+                        <th>Ảnh</th>
+                        <th>Tên</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Tổng</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr data-id="@item.ProductID">
+                            <!-- CHECKBOX -->
+                            <td>
+                                <input type="checkbox" class="chk-item" checked />
+                            </td>
+
+                            <!-- ẢNH -->
+                            <td class="cart_product">
+                                <img src="~/images/products/@item.Photo" width="70" />
+                            </td>
+
+                            <!-- TÊN -->
+                            <td class="cart_description">@item.ProductName</td>
+
+                            <!-- GIÁ -->
+                            <td class="cart_price" data-price="@item.SalePrice">
+                                @item.SalePrice.ToString("N0")
+                            </td>
+
+                            <!-- SỐ LƯỢNG -->
+                            <td class="cart_quantity">
+                                <button class="btn-minus">-</button>
+
+                                <input class="qty"
+                                       type="number"
+                                       value="@item.Quantity"
+                                       min="1"
+                                       style="width:50px;" />
+
+                                <button class="btn-plus">+</button>
+                            </td>
+
+                            <!-- TỔNG -->
+                                <td class="cart_total item-total">
+                                    @(item.Quantity* item.SalePrice)
+                                </td>
+
+                            <!-- XÓA -->
+                            <td class ="cart_delete">
+                                <a class="cart_quantity_delete btn-delete" href="javascript:void(0)"><i class="fa fa-times"></i></a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            </div>
+
+            <!-- TỔNG -->
+            <h3>
+                Tổng tiền:
+                <span id="grandTotal">0</span>
+            </h3>
+
+            <!-- BUTTON -->
+            @* <button id="btnCheckout" class="btn btn-success">
+                💳 Thanh toán
+            </button> *@
+            <button id="btnCheckout" class="btn btn-success" asp-action="Checkout">
+                💳 Thanh toán
+            </button>
+        }
+    </div>
+</section>
+<script>
+    const tbody = document.querySelector("tbody");
+    const grandTotalEl = document.getElementById("grandTotal");
+
+    // format tiền VNĐ
+    function formatVND(number) {
+        return number.toLocaleString('vi-VN') + " đ";
+    }
+
+    function parsePrice(text) {
+        return parseFloat(text.replace(/[^\d]/g, "")) || 0;
+    }
+
+    // cập nhật tổng tiền
+        function updateTotal() {
+        let total = 0;
+
+        tbody.querySelectorAll("tr").forEach(row => {
+            const chk = row.querySelector(".chk-item");
+            if (!chk || !chk.checked) return;
+
+            // ✅ LẤY GIÁ ĐÚNG
+            const price = parseFloat(row.querySelector(".cart_price").dataset.price) || 0;
+            const qty = parseInt(row.querySelector(".qty").value) || 0;
+
+            const itemTotal = price * qty;
+
+            row.querySelector(".item-total").innerText = formatVND(itemTotal);
+            total += itemTotal;
+        });
+
+        grandTotalEl.innerText = formatVND(total);
+    }
+    //gõ thay đổi số lượng
+        tbody.addEventListener("input", function (e) {
+        if (e.target.classList.contains("qty")) {
+            const row = e.target.closest("tr");
+            updateCart(row);
+        }
+    });
+
+    // gọi API update
+        function updateCart(row) {
+        const id = parseInt(row.dataset.id);
+        const qty = parseInt(row.querySelector(".qty").value);
+
+        fetch('/Cart/UpdateAjax', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ productId: id, quantity: qty })
+        })
+        .then(res => {
+            if (res.ok) throw new Error();
+            updateTotal();
+        })
+        .catch(() => alert("Lỗi cập nhật giỏ hàng!"));
+    }
+
+    // EVENT DELEGATION (QUAN TRỌNG)
+    tbody.addEventListener("click", function (e) {
+        const row = e.target.closest("tr");
+        if (!row) return;
+
+        // +
+        if (e.target.closest(".btn-plus")) {
+            const input = row.querySelector(".qty");
+            input.value++;
+            updateCart(row);
+        }
+
+        // -
+        if (e.target.closest(".btn-minus")) {
+            const input = row.querySelector(".qty");
+            if (input.value > 1) {
+                input.value--;
+                updateCart(row);
+            }
+        }
+
+        // delete
+        if (e.target.closest(".btn-delete")) {
+            const id = row.dataset.id;
+
+            if (!confirm("Xóa sản phẩm này?")) return;
+
+            fetch('/Cart/DeleteAjax?id=' + id)
+                .then(res => {
+                    if (!res.ok) throw new Error();
+                    row.remove();
+                    updateTotal();
+                })
+                .catch(() => alert("Xóa thất bại!"));
+        }
+    });
+
+    // checkbox change
+    tbody.addEventListener("change", function (e) {
+        if (e.target.classList.contains("chk-item")) {
+            updateTotal();
+        }
+    });
+
+    // checkout
+    document.getElementById("btnCheckout").onclick = function () {
+        let selected = [];
+
+        tbody.querySelectorAll("tr").forEach(row => {
+            if (row.querySelector(".chk-item")?.checked) {
+                selected.push(row.dataset.id);
+            }
+        });
+
+        if (selected.length === 0) {
+            alert("Vui lòng chọn sản phẩm!");
+            return;
+        }
+
+        fetch('/Order/CheckoutSelected', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(selected)
+        })
+        .then(res => {
+            if (res.ok) throw new Error();
+            window.location.href = "/Order/Checkout";
+        })
+        .catch(() => alert("Không thể thanh toán!"));
+    };
+
+    // load số lượng giỏ
+    function loadCartCount() {
+        fetch('/Cart/GetCount')
+            .then(res => res.json())
+            .then(count => {
+                document.getElementById("cart-count").innerText = count;
+            });
+    }
+
+    // INIT
+    updateTotal();
+    loadCartCount();
+</script>

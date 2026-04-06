@@ -1,0 +1,92 @@
+﻿@using SV22T1020382.Models.Catalog
+@{
+    var categories = ViewBag.Categories as List<Category>;
+    int currentCategory = ViewBag.CategoryID ?? 0;
+}
+<div class="left-sidebar">
+	<h2>Category</h2>
+
+		<div class="panel-group category-products" id="accordian">
+
+			<!-- TẤT CẢ -->
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<h4 class="panel-title">
+						<a asp-controller="Home" asp-action="Index"
+						   class="@(currentCategory == 0 ? "text-primary" : "")">
+							Tất cả sản phẩm
+						</a>
+					</h4>
+				</div>
+			</div>
+
+			<!-- CATEGORY TỪ DB -->
+			@if (categories != null)
+			{
+				foreach (var item in categories)
+				{
+					<div class="panel-heading">
+						<h4 class="panel-title">
+						<a asp-controller="Home" asp-action="Index"
+						   asp-route-CategoryID="@item.CategoryID"
+						   asp-route-SearchValue="@ViewBag.SearchValue"
+						   asp-route-MinPrice="@ViewBag.MinPrice"
+						   asp-route-MaxPrice="@ViewBag.MaxPrice">
+							@item.CategoryName
+						</a>
+						</h4>
+					</div>
+				}
+			}
+
+		</div><!--/category-products-->
+
+	<div class="brands_products">
+		<!--brands_products-->
+		<h2>Brands</h2>
+		<div class="brands-name">
+			<ul class="nav nav-pills nav-stacked">
+				<li><a href="#"> <span class="pull-right">(50)</span>Acne</a></li>
+				<li><a href="#"> <span class="pull-right">(56)</span>Grüne Erde</a></li>
+				<li><a href="#"> <span class="pull-right">(27)</span>Albiro</a></li>
+				<li><a href="#"> <span class="pull-right">(32)</span>Ronhill</a></li>
+				<li><a href="#"> <span class="pull-right">(5)</span>Oddmolly</a></li>
+				<li><a href="#"> <span class="pull-right">(9)</span>Boudestijn</a></li>
+				<li><a href="#"> <span class="pull-right">(4)</span>Rösch creative culture</a></li>
+			</ul>
+		</div>
+	</div><!--/brands_products-->
+    <!--price-range-->
+	<div class="price-range">
+		<h2>Lọc theo giá</h2>
+
+		<form method="get" asp-controller="Home" asp-action="Index">
+
+			<!-- GIỮ FILTER -->
+			<input type="hidden" name="SearchValue" value="@ViewBag.SearchValue" />
+			<input type="hidden" name="CategoryID" value="@ViewBag.CategoryID" />
+
+			<div class="well text-center">
+
+				<input type="number" name="MinPrice" placeholder="Giá từ"
+					   value="@ViewBag.MinPrice"
+					   class="form-control" style="margin-bottom:10px" />
+
+				<input type="number" name="MaxPrice" placeholder="Đến"
+					   value="@ViewBag.MaxPrice"
+					   class="form-control" style="margin-bottom:10px" />
+
+				<button class="btn btn-primary btn-block">
+					Lọc
+				</button>
+
+			</div>
+		</form>
+	</div><!--/price-range-->
+
+	@* <div class="shipping text-center">
+		<!--shipping-->
+		<img src="~/images/home/shipping.jpg" alt="" />
+	</div><!--/shipping--> *@
+
+</div>
